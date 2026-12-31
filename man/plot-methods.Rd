@@ -57,8 +57,8 @@
   levels = NULL,
   sphere.col = c("black", "grey20", "grey40", "grey60", "grey80"),
   spheres.r = 0.05,
-  ci = FALSE,
-  ci.level = 0.95,
+  cr = FALSE,
+  cr.level = 0.95,
   ellipse.col = "grey80",
   ellipse.alpha = 0.2,
   ...
@@ -115,8 +115,8 @@
   levels = NULL,
   sphere.col = c("black", "grey20", "grey40", "grey60", "grey80"),
   spheres.r = 0.05,
-  ci = FALSE,
-  ci.level = 0.95,
+  cr = FALSE,
+  cr.level = 0.95,
   sd = 0.15,
   ellipse.col = "grey80",
   ellipse.alpha = 0.2,
@@ -236,9 +236,9 @@ The first numeric adjusts the length in the positive direction, and the second n
 
 \item{spheres.r}{Radius of the spheres for \code{spheres3d()}. The default is \code{spheres.r = 0.05}.}
 
-\item{ci}{Logical, if spheres should include an ellipsoid outlining a confidence region returned from the \code{ellipse3d()} function. The default is \code{ci = FALSE}.}
+\item{cr}{Logical, if spheres should include an ellipsoid outlining a confidence region returned from the \code{ellipse3d()} function. The default is \code{cr = FALSE}.}
 
-\item{ci.level}{Level of confidence for \code{ellipse3d()}, the default is \code{ci.level = 0.95}.}
+\item{cr.level}{Level of confidence for \code{ellipse3d()}, the default is \code{cr.level = 0.95}.}
 
 \item{ellipse.col}{Color of the ellipse from \code{ellipse3d()}. The default is \code{ellipse.col = "grey80"}.}
 
@@ -246,7 +246,7 @@ The first numeric adjusts the length in the positive direction, and the second n
 
 \item{...}{Additional arguments passed to RGL or methods.}
 
-\item{sd}{For objects of class \code{D2mirt} only. Standard deviation for the call to rnorm setting the width if the confidence interval in the z-direction. Note that the width is only for visualization when the model is two-dimensional. The default is \code{sd = 0.15}.}
+\item{sd}{For objects of class \code{D2mirt} only. Standard deviation for the call to rnorm setting the width if the confidence region in the z-direction. Note that the width is only for visualization when the model is two-dimensional. The default is \code{sd = 0.15}.}
 }
 \value{
 A RGL graphical device.
@@ -280,12 +280,18 @@ The plot function can also display respondent scores in the three-dimensional mo
 This allows for a profile analysis in which respondent rows are separated or selected conditioned on some external criteria.
 To do this, the user must first extract respondent factor scores with \link[mirt:fscores]{mirt::fscores} (Chalmers, 2012) and then use some selection process to separate or subset respondent rows.
 The resulting data frame is used in the \code{profiles} argument.
-If desired, a confidence interval can be added to the spheres by setting \code{ci = TRUE}.
-A general advice is to hide vector arrows with \code{hide = TRUE} when analyzing respondent profiles to avoid visual cluttering.
+If desired, a confidence region (CR) can be added to the spheres by setting \code{cr = TRUE}.
+The calculation of the CR is performed with the \code{ellipse3d()} function from the RGL package using the covariance matrix of ability scores, assuming multivariate normality.
+The result is a joint three-dimensional data ellipsoid enclosing the percentage of ability scores specified by the \code{cr.level} argument.
+Note that the CR reflects the dispersion of the estimated scores rather than a standard-error-based confidence region for the mean or individual estimates
+
+A general advice is to hide vector arrows with \code{hide = TRUE} when analyzing respondent location in the model space to avoid visual cluttering.
 For more on profile analysis (e.g., preparation and examples), see package vignette.
 
-The returned RGL device can, for example, be exported to the R console and saved as an interactive HTML file or as a still shoot (see examples below).
-In the the latter case, the model perspective in the still shoot can be manually adjusted by changing the \code{view} argument for the function.
+Graphing in default mode by calling \code{plot()} will return an RGL device that will appear in the viewer pane as a three-dimensional interactive object that can be rotated manually by the user.
+The built in export option in RStudio can be used to save the graphical model as a still shoot.
+The model perspective in the still shoot can be manually adjusted by changing the \code{view} argument for the function.
+The returned RGL device can also be printed in en external window by setting \code{console = FALSE} and saved as an interactive HTML file or as a still shoot (see examples below).
 }
 \examples{
 \donttest{
@@ -354,7 +360,7 @@ plot(mod, hide = TRUE, scores = TRUE,
     y.lab="Conformity",
     z.lab="Fairness")
 
-# Add a 95\% CI to respondent factor scores on <= 30 y.o.
+# Add a 95\% CR to respondent factor scores on <= 30 y.o.
 # Column bind trait scores with the age variable "W3Xage"
 z <- data.frame(cbind(mod$fscores, x[, 1]))
 
@@ -374,25 +380,24 @@ plot(mod, hide = TRUE,
     x.lab = "Compassion",
     y.lab="Conformity",
     z.lab="Fairness",
-    ci = TRUE,
-    ci.level = 0.95,
+    cr = TRUE,
+    cr.level = 0.95,
     ellipse.col = "orange")
 }
 \dontrun{
 # Plot as interactive RGL device in external window
 plot(mod, console = FALSE)
 
-# Export an open RGL device to the console to be saved as HTML or image file
-plot(mod)
+# Export an open RGL device to the viewer pane that can be saved as an html or image file
 s <- rgl::scene3d()
 rgl::rglwidget(s,
                width = 1040,
                height = 1040)
 
-# Export a snapshoot of an open RGL device directly to file
-plot(mod)
-rgl::rgl.snapshot('RGLdevice.png',
-                    fmt = 'png')
+# Export a snap shoot of an open RGL device directly to file
+rgl::snapshot3d('RGLdevice.png',
+                fmt = 'png',
+                width = 1040, height = 1040)
 }
 }
 \references{

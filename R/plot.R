@@ -63,9 +63,9 @@
 #' @param levels Optional. A column with values indicating levels for sphere colors from the `sphere.col` vector. The default is `levels = NULL`.
 #' @param spheres.r Radius of the spheres for `spheres3d()`. The default is `spheres.r = 0.05`.
 #' @param sphere.col Color vector for `spheres3d()`. The default is `sphere.col = c("black", "grey20", "grey40", "grey60", "grey80")`.
-#' @param ci Logical, if spheres should include an ellipsoid outlining a confidence region returned from the `ellipse3d()` function. The default is `ci = FALSE`.
-#' @param ci.level Level of confidence for `ellipse3d()`, the default is `ci.level = 0.95`.
-#' @param sd For objects of class `D2mirt` only. Standard deviation for the call to rnorm setting the width if the confidence interval in the z-direction. Note that the width is only for visualization when the model is two-dimensional. The default is `sd = 0.15`.
+#' @param cr Logical, if spheres should include an ellipsoid outlining a confidence region returned from the `ellipse3d()` function. The default is `cr = FALSE`.
+#' @param cr.level Level of confidence for `ellipse3d()`, the default is `cr.level = 0.95`.
+#' @param sd For objects of class `D2mirt` only. Standard deviation for the call to rnorm setting the width if the confidence region in the z-direction. Note that the width is only for visualization when the model is two-dimensional. The default is `sd = 0.15`.
 #' @param ellipse.col Color of the ellipse from `ellipse3d()`. The default is `ellipse.col = "grey80"`.
 #' @param ellipse.alpha Opacity for the confidence region from `ellipse3d()`. The default is `ellipse.alpha = 0.20`.
 #' @param ... Additional arguments passed to RGL or methods.
@@ -98,12 +98,18 @@
 #' This allows for a profile analysis in which respondent rows are separated or selected conditioned on some external criteria.
 #' To do this, the user must first extract respondent factor scores with [mirt::fscores] (Chalmers, 2012) and then use some selection process to separate or subset respondent rows.
 #' The resulting data frame is used in the `profiles` argument.
-#' If desired, a confidence interval can be added to the spheres by setting `ci = TRUE`.
-#' A general advice is to hide vector arrows with `hide = TRUE` when analyzing respondent profiles to avoid visual cluttering.
+#' If desired, a confidence region (CR) can be added to the spheres by setting `cr = TRUE`.
+#' The calculation of the CR is performed with the `ellipse3d()` function from the RGL package using the covariance matrix of ability scores, assuming multivariate normality.
+#' The result is a joint three-dimensional data ellipsoid enclosing the percentage of ability scores specified by the `cr.level` argument.
+#' Note that the CR reflects the dispersion of the estimated scores rather than a standard-error-based confidence region for the mean or individual estimates
+#'
+#' A general advice is to hide vector arrows with `hide = TRUE` when analyzing respondent location in the model space to avoid visual cluttering.
 #' For more on profile analysis (e.g., preparation and examples), see package vignette.
 #'
-#' The returned RGL device can, for example, be exported to the R console and saved as an interactive HTML file or as a still shoot (see examples below).
-#' In the the latter case, the model perspective in the still shoot can be manually adjusted by changing the `view` argument for the function.
+#' Graphing in default mode by calling `plot()` will return an RGL device that will appear in the viewer pane as a three-dimensional interactive object that can be rotated manually by the user.
+#' The built in export option in RStudio can be used to save the graphical model as a still shoot.
+#' The model perspective in the still shoot can be manually adjusted by changing the `view` argument for the function.
+#' The returned RGL device can also be printed in en external window by setting `console = FALSE` and saved as an interactive HTML file or as a still shoot (see examples below).
 #'
 #'
 #' @return A RGL graphical device.
@@ -188,7 +194,7 @@
 #'     y.lab="Conformity",
 #'     z.lab="Fairness")
 #'
-#' # Add a 95% CI to respondent factor scores on <= 30 y.o.
+#' # Add a 95% CR to respondent factor scores on <= 30 y.o.
 #' # Column bind trait scores with the age variable "W3Xage"
 #' z <- data.frame(cbind(mod$fscores, x[, 1]))
 #'
@@ -208,25 +214,24 @@
 #'     x.lab = "Compassion",
 #'     y.lab="Conformity",
 #'     z.lab="Fairness",
-#'     ci = TRUE,
-#'     ci.level = 0.95,
+#'     cr = TRUE,
+#'     cr.level = 0.95,
 #'     ellipse.col = "orange")
 #'}
 #' \dontrun{
 #' # Plot as interactive RGL device in external window
 #' plot(mod, console = FALSE)
 #'
-#' # Export an open RGL device to the console to be saved as HTML or image file
-#' plot(mod)
+#' # Export an open RGL device to the viewer pane that can be saved as an html or image file
 #' s <- rgl::scene3d()
 #' rgl::rglwidget(s,
 #'                width = 1040,
 #'                height = 1040)
 #'
-#' # Export a snapshoot of an open RGL device directly to file
-#' plot(mod)
-#' rgl::rgl.snapshot('RGLdevice.png',
-#'                     fmt = 'png')
+#' # Export a snap shoot of an open RGL device directly to file
+#' rgl::snapshot3d('RGLdevice.png',
+#'                 fmt = 'png',
+#'                 width = 1040, height = 1040)
 #' }
 #' @export
 #' @method plot D3mirt
@@ -242,7 +247,7 @@ plot.D3mirt <- function (x, console = TRUE, scale = TRUE, hide = FALSE, scores =
                          c.scalars = c(1,1), c.type = "rotation", c.col = c("black", "black", "black", "black", "black"), c.arrow.width = 0.6,
                          c.n = 20, c.theta = 0.2, c.barblen = 0.03, profiles = NULL, levels = NULL,
                          sphere.col = c("black", "grey20", "grey40", "grey60", "grey80"), spheres.r = 0.05,
-                         ci = FALSE, ci.level = 0.95, ellipse.col = "grey80", ellipse.alpha = 0.20, ...){
+                         cr = FALSE, cr.level = 0.95, ellipse.col = "grey80", ellipse.alpha = 0.20, ...){
   if (!isa(x, "D3mirt")) stop("The input object must be of class D3mirt")
     rgl::open3d()
   rgl::par3d(windowRect = 50 + c( 0, 0, width.rgl.x, width.rgl.y))
@@ -583,16 +588,16 @@ plot.D3mirt <- function (x, console = TRUE, scale = TRUE, hide = FALSE, scores =
         color
       }
       rgl::spheres3d(x,y,z, radius = spheres.r, color = grad(levels, sphere.col))
-      if (ci == TRUE){
+      if (cr == TRUE){
         ellipse <- rgl::ellipse3d(cov(cbind(x,y,z)),
-                                  centre=c(mean(x), mean(y), mean(z)), level = ci.level)
+                                  centre=c(mean(x), mean(y), mean(z)), level = cr.level)
         rgl::shade3d(ellipse, col = ellipse.col, alpha = ellipse.alpha)
       }
     } else {
       rgl::spheres3d(x,y,z, radius = spheres.r, color = sphere.col[1])
-      if (ci == TRUE){
+      if (cr == TRUE){
         ellipse <- rgl::ellipse3d(cov(cbind(x,y,z)),
-                                  centre=c(mean(x), mean(y), mean(z)), level = ci.level)
+                                  centre=c(mean(x), mean(y), mean(z)), level = cr.level)
         rgl::shade3d(ellipse, col = ellipse.col, alpha = ellipse.alpha)
       }
     }
@@ -616,7 +621,7 @@ plot.D2mirt <- function (x, console = TRUE, scale = FALSE, hide = FALSE, scores 
                          c.scalars = c(1,1), c.type = "rotation", c.col = c("black", "black", "black", "black", "black"), c.arrow.width = 0.6,
                          c.n = 20, c.theta = 0.2, c.barblen = 0.03, profiles = NULL, levels = NULL,
                          sphere.col = c("black", "grey20", "grey40", "grey60", "grey80"), spheres.r = 0.05,
-                         ci = FALSE, ci.level = 0.95, sd = 0.15, ellipse.col = "grey80", ellipse.alpha = 0.20, ...){
+                         cr = FALSE, cr.level = 0.95, sd = 0.15, ellipse.col = "grey80", ellipse.alpha = 0.20, ...){
   if (!isa(x, "D2mirt")) stop("The input object must be of class D2mirt")
   rgl::open3d()
   rgl::par3d(windowRect = 50 + c( 0, 0, width.rgl.x, width.rgl.y))
@@ -945,21 +950,21 @@ plot.D2mirt <- function (x, console = TRUE, scale = FALSE, hide = FALSE, scores 
         color
       }
       rgl::spheres3d(q,y,z, radius = spheres.r, color = grad(levels, sphere.col))
-      if (ci == TRUE){
+      if (cr == TRUE){
         z <- rnorm(nrow(profiles),0,sd)
         ellipse <- rgl::ellipse3d(cov(cbind(q,y,z)),
-                                  centre=c(mean(q), mean(y), mean(z)), level = ci.level)
+                                  centre=c(mean(q), mean(y), mean(z)), level = cr.level)
         rgl::shade3d(ellipse, col = ellipse.col, alpha = ellipse.alpha)
       }
     } else {
       rgl::spheres3d(q,y,z, radius = spheres.r, color = sphere.col[1])
-      if (ci == TRUE){
+      if (cr == TRUE){
         if (is.null(x$fscores)) warning ("The object does not contain scores")
 
 
         z <- rnorm(nrow(profiles),0,sd)
         ellipse <- rgl::ellipse3d(cov(cbind(q,y,z)),
-                                  centre=c(mean(q), mean(y), mean(z)), level = ci.level)
+                                  centre=c(mean(q), mean(y), mean(z)), level = cr.level)
         rgl::shade3d(ellipse, col = ellipse.col, alpha = ellipse.alpha)
       }
     }

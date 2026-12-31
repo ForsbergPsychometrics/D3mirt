@@ -1,3 +1,16 @@
+── R CMD check results ───────────────────── D3mirt 2.1.1 ────
+Duration: 13m 37.4s
+
+Test environment: MacOS Tahoe 26.6.2
+
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+
+## Comments to CRAN:
+- Changed argument ci and ci.level to cr and cr.level in D2mirt and D3mirt functions, respectively, for consistency. The plotted object is better described as a simple confidence region (CR) and not a confidence interval (CI).
+- Removed confidence interval calculation and output from the information function.
+- Corrected minor errors and added some clarifications in package documentation. 
+
+
 ── R CMD check results ───────────────────── D3mirt 2.1.0 ────
 Duration: 13m 49.3s
 

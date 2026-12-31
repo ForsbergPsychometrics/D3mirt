@@ -582,7 +582,7 @@ $\arctan$ function, resulting in undefined values.
 The `plot()` method for objects of class `D3mirt` is built on the `rgl`
 package (Adler & Murdoch, 2023) for visualization with OpenGL. Graphing
 in default mode by calling `plot()` will return an RGL device appearing
-in the console as a three-dimensional interactive object containing
+in the viewer pane as a three-dimensional interactive object containing
 vector arrows with the latent dimensions running along the orthogonal
 axes that can be rotated. In this illustration, however, all RGL devices
 are plotted inline as still shots displayed from two angles,
@@ -779,14 +779,14 @@ rotated $90^{\circ}$ clockwise.
 
 ## 3.4. `D3mirt` Profile Analysis
 
-The `plot()` function can also display respondents in the
+The `plot()` function can also display person location in the
 three-dimensional model represented as spheres whose coordinates are
 derived from the respondent’s trait scores. This allows for a profile
 analysis in which respondents can be separated and plotted as subsets
 conditioned on single or multiple criteria. The resulting output shows
 where the respondents are located in the model and, accordingly, what
 model profile best describes them. To do this, the user can either plot
-all respondents by setting `ind.scores`to `TRUE`, or plot a subsection
+all respondents by setting `ind.scores` to `TRUE`, or plot a subsection
 of respondents by creating a separate data frame and use it in the
 `profiles` argument when calling `plot()`.
 
@@ -852,15 +852,18 @@ An example of how the output can be described is as follows.
 > model $90^{\circ}$ clockwise, there seems to be no obvious gender
 > difference related to Conformity or Fairness.
 
-## 3.5. Plotting Confidence Intervals
+## 3.5. Plotting Confidence Regions
 
-It is also possible to plot a confidence interval in the shape of an
-ellipse surrounding the spheres in the latent space. In the example
-below, the younger individuals ($\leq30$) are selected and plotted with
-a $95\%$ *CI*. To subset respondents, create a new data frame by
-combining respondents’ factor scores from `mod3$fscores` with age data
-from column one in data frame $x$. Then assign respondent data
-conditioned on age to a new data frame using the `subset()` function.
+It is also possible to plot a confidence region in the shape of an
+ellipsoid surrounding the spheres in the latent space. note that this
+reflects the dispersion of the estimated scores rather than a
+standard-error-based confidence region for the mean or individual
+estimates. In the example below, the younger individuals ($\leq30$) are
+selected and plotted with a $95\%$ *CR*. To subset respondents, create a
+new data frame by combining respondents’ factor scores from
+`mod3$fscores` with age data from column one in data frame $x$. Then
+assign respondent data conditioned on age to a new data frame using the
+`subset()` function.
 
 ``` r
 # Column bind trait scores in mod3 with the age variable W3Xage from data frame x
@@ -887,9 +890,9 @@ nlevels(as.factor(z1[, 4]))
 colvec <- c(rep("red", 14))
 ```
 
-To plot the *CI*, the `ci` argument is set to `TRUE`. The color of the
+To plot the *CR*, the `cr` argument is set to `TRUE`. The color of the
 sphere was also changed from default `grey80` to `orange` in the example
-below. Note that the *CI* limit can be adjusted with the `ci.level`
+below. Note that the *CR* limit can be adjusted with the `cr.level`
 argument.
 
 ``` r
@@ -901,21 +904,21 @@ plot(mod3, hide = TRUE,
      x.lab = "Compassion", 
      y.lab="Conformity", 
      z.lab="Fairness", 
-     ci = TRUE, 
-     ci.level = 0.95, 
+     cr = TRUE, 
+     cr.level = 0.95, 
      ellipse.col = "orange")
 ```
 
 ![](./images/ci1.png)
 
 Figure 14: Adults less than or equal to age 30 from the
-`anes0809offwaves` data set plotted surrounded by a $95\%\,CI$ and with
+`anes0809offwaves` data set plotted surrounded by a $95\%\,CR$ and with
 the model rotated $15^{\circ}$ clockwise.
 
 ![](./images/ci2.png)
 
 Figure 15: Adults less than or equal to age 30 from the
-`anes0809offwaves` data set plotted surrounded by a $95\%\,CI$ and with
+`anes0809offwaves` data set plotted surrounded by a $95\%\,CR$ and with
 the model rotated $90^{\circ}$ clockwise.
 
 An example of how the output can be described is as follows.
@@ -928,19 +931,12 @@ An example of how the output can be described is as follows.
 
 # 4. Information
 
-The information method displays item information, estimated in the
-`D3mirt()` and `D2mirt()` functions, respectively. Based on these
-estimates, confidence intervals are calculated, and basic descriptive
-statistics are presented. For more details on the mathematical
-definitions, se package documentation or vignette.
-
-The critical value for the confidence interval is indicated by the user
-using a percentage for the relevant confidence interval, e.g., 95 % CI
-(default `ci = 0.95`), and the critical value is calculated as
-approximately 1.96 if using two decimal places in the information
-function. Note that the number of decimals in the output can be
-controlled using the `digits` argument (the default is set to four
-digits).
+The information method displays item information and standard error,
+estimated in the `D3mirt()` and `D2mirt()` functions, respectively,
+along side basic descriptive statistics. For more details on the
+mathematical definitions, see package documentation or vignette. Note
+that the number of decimals in the output can be controlled using the
+`digits` argument (the default is set to four digits).
 
 ``` r
 # Optional: Load the EFA data for this example directly from the package file
@@ -948,7 +944,7 @@ load(system.file("extdata/mod1.Rdata", package = "D3mirt"))
 ```
 
 ``` r
-# 95 % CI is default
+# 4 decimal places is default
 # The example does not include constructs
 information(mod1)
 #> 
@@ -959,31 +955,31 @@ information(mod1)
 #> 
 #> 
 #> MDISC Descriptives
-#>        Sum Info   Mean     SD Median Mean SE  SD SE Median SE
-#> Model   17.1095 0.8555 0.4469 0.8189  1.2323 0.4586    1.1052
+#>       Sum Info   Mean     SD Median Mean SE  SD SE Median SE
+#> Model  17.1095 0.8555 0.4469 0.8189  1.2323 0.4586    1.1052
 #> 
 #> 
-#>        MDISC   Info     SE CI Lower CI Upper
-#> W7Q1  2.0402 1.0406 0.9803   0.1188   3.9615
-#> W7Q2  2.6342 1.7348 0.7592   1.1462   4.1223
-#> W7Q3  2.7923 1.9492 0.7163   1.3884   4.1961
-#> W7Q4  1.9195 0.9212 1.0419  -0.1226   3.9617
-#> W7Q5  2.2442 1.2591 0.8912   0.4975   3.9909
-#> W7Q6  2.0225 1.0226 0.9889   0.0843   3.9607
-#> W7Q7  1.6710 0.6981 1.1969  -0.6749   4.0169
-#> W7Q8  1.8261 0.8336 1.0952  -0.3206   3.9727
-#> W7Q9  1.7425 0.7591 1.1478  -0.5070   3.9921
-#> W7Q10 1.7798 0.7919 1.1237  -0.4227   3.9823
-#> W7Q11 1.8262 0.8337 1.0952  -0.3203   3.9727
-#> W7Q12 1.2072 0.3643 1.6568  -2.0400   4.4544
-#> W7Q13 2.0553 1.0561 0.9731   0.1481   3.9625
-#> W7Q14 1.3211 0.4363 1.5139  -1.6461   4.2883
-#> W7Q15 0.9232 0.2131 2.1664  -3.3228   5.1692
-#> W7Q16 0.7699 0.1482 2.5978  -4.3217   5.8614
-#> W7Q17 1.7934 0.8041 1.1152  -0.3923   3.9791
-#> W7Q18 1.4217 0.5053 1.4067  -1.3354   4.1789
-#> W7Q19 1.6661 0.6940 1.2004  -0.6867   4.0189
-#> W7Q20 2.0437 1.0442 0.9786   0.1257   3.9618
+#>        MDISC   Info     SE
+#> W7Q1  2.0402 1.0406 0.9803
+#> W7Q2  2.6342 1.7348 0.7592
+#> W7Q3  2.7923 1.9492 0.7163
+#> W7Q4  1.9195 0.9212 1.0419
+#> W7Q5  2.2442 1.2591 0.8912
+#> W7Q6  2.0225 1.0226 0.9889
+#> W7Q7  1.6710 0.6981 1.1969
+#> W7Q8  1.8261 0.8336 1.0952
+#> W7Q9  1.7425 0.7591 1.1478
+#> W7Q10 1.7798 0.7919 1.1237
+#> W7Q11 1.8262 0.8337 1.0952
+#> W7Q12 1.2072 0.3643 1.6568
+#> W7Q13 2.0553 1.0561 0.9731
+#> W7Q14 1.3211 0.4363 1.5139
+#> W7Q15 0.9232 0.2131 2.1664
+#> W7Q16 0.7699 0.1482 2.5978
+#> W7Q17 1.7934 0.8041 1.1152
+#> W7Q18 1.4217 0.5053 1.4067
+#> W7Q19 1.6661 0.6940 1.2004
+#> W7Q20 2.0437 1.0442 0.9786
 ```
 
 The output in this example provides the same model information as the
@@ -996,44 +992,42 @@ DDISC descriptives are reported for each construct vector, following the
 same patterns as for MDISC.
 
 After the descriptives section, MDISC parameters per item are presented
-alongside item information, standard error, and confidence intervals
-calculated conditioned on the critical value set by the user. If
-constructs were used in the model estimation, the same information is
-reported per item for each construct. The output provides useful
-information for comparing optimized parameters and their measurement
-characteristics (based on the MDISC) vs. the directional parameters
-(based on the DDISC). Foremost, the DDISC parameters show that the
-items’ unidimensional capacity in the latent space is always lower than
-that of the DMIRT parameters, which relax the assumption of a single
-measurement continuum.
+alongside item information and standard errors. If constructs were used
+in the model estimation, the same information is reported per item for
+each construct. The output provides useful information for comparing
+optimized parameters and their measurement characteristics (based on the
+MDISC) vs. the directional parameters (based on the DDISC). Foremost,
+the DDISC parameters show that the items’ unidimensional capacity in the
+latent space is always lower than that of the DMIRT parameters, which
+relax the assumption of a single measurement continuum.
 
 It is, however, important to note that MDISC estimates represent the
-maximum discrimination of an item at its optimal angle in the
-multidimensional space. The MDISC parameters are, therefore, dependent
-on measurement direction and consequently not comparable unless the
-items are oriented identically. Summarizing MDISC parameters can,
-therefore, result in misleading interpretations if assumed to represent
-a sum of unidimensional information. In contrast, DDISC parameters are
-projected onto a specific, fixed construct vector and are constrained to
-a single shared orientation. They can, therefore, can be compared and
-aggregated under the assumption of unidimensionality. Note that the
+maximum discrimination of an item at the inflection point of the
+probability function in the multidimensional space. The MDISC parameters
+are, therefore, dependent on measurement direction and consequently not
+comparable unless the items are oriented identically. Summarizing MDISC
+parameters can, therefore, result in misleading interpretations if, for
+instance, assumed to represent a sum of unidimensional information. In
+contrast, DDISC parameters are projected onto a specific, fixed
+construct vector and are constrained to a single shared orientation.
+They can, therefore, can be compared and aggregated. Note that the
 standard error calculation is capped to avoid extreme-value problems
 (see the manual for more information and options).
 
 # 5. Exporting the RGL Device
 
-Some options for exporting the RGL device are shown below. In addition,
-it is also possible to export graphical devices in R Markdown documents
-with `rgl::hook_webgl()` together with graphical options for knitr, as
-was done when creating the package vignette. When exporting images, it
-is good to use the `view` argument when calling `plot()` to adjust the
-angle of the device captured in the image file. In the function calls
-below, the angle of the device is set to $45^{\circ}$ rotation in the
-plane, $20^{\circ}$ tilt away from the $y$-axis, and a zoom factor of
-$0.6$ (the default is `c(15, 20, 0.6)`).
+As default, `plot()` prints the RGL object to the viewer pane from which
+the scene can be saved as an image file using the built in export option
+in RStudio. However, it is also possible to save the interactive device
+using RGL functions shown below. When exporting images, it is good to
+use the `view` argument when calling `plot()` to adjust the angle of the
+device captured in the image file. In the function calls below, the
+angle of the device is set to $45^{\circ}$ rotation in the plane,
+$20^{\circ}$ tilt away from the $y$-axis, and a zoom factor of $0.6$
+(the default is `c(15, 20, 0.6)`).
 
 ``` r
-# Export an open RGL device to the console that can be saved as an html or image file
+# Export an open RGL device to the viewer pane that can be saved as an html or image file
 plot(mod3, constructs = TRUE, view = c(45, 20, 0.6)))
 s <- rgl::scene3d()
 rgl::rglwidget(s, 
@@ -1042,8 +1036,9 @@ rgl::rglwidget(s,
 
 # Export a snap shoot of an open RGL device directly to file
 plot(mod3, constructs = TRUE, view = c(45, 20, 0.6))
-rgl::rgl.snapshot('RGLdevice.png', 
-                    fmt = 'png')
+rgl::snapshot3d('RGLdevice.png', 
+                    fmt = 'png',
+                    width = 1040, height = 1040)
 ```
 
 # Getting Help, Feedback, and Questions

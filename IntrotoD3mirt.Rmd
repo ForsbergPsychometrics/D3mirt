@@ -119,7 +119,7 @@ The sections below are sorted under the following headings.
     -   3.2.1 Plotting All Respondents
     -   3.2.2 Plotting the Orthogonal Model
     -   3.2.3 Plotting Subgroups of Respondents
-    -   3.2.4 Plotting Confidence Intervals
+    -   3.2.4 Plotting Confidence Regions
     
 4.  Information
 
@@ -176,7 +176,7 @@ To identify a two-dimensional model (not shown here), just change the number of 
 id <- modid(x, factors = 2)
 ```
 
-To investigate the thee diemsnional output, use `summary`.
+To investigate the thee dimensional output, use `summary`.
 ```{r}
 summary(id)
 ```
@@ -251,7 +251,7 @@ mod1 <- D2mirt(x, modid = "W7Q10")
 
 ### 2.1.2. Calling the Orthogonal Model
 
-An alternative option is to fit a constrained version of the compensatory model. This model allows the user to restrict items in the model space to only load on one of the model axes. This results in an orthogonal model which can be useful for studying the items under the assumption that the items are unidimensional and dimensions are uncorrelated. In this context *orthogonal* refers to the geographical interpretation of the graphical output in which all three unidimensions are perpendicular in the model space. Note that the discrimination parameter is reported as an $DISC$ index since it is no longer is optimized within the latent environment. Instead, the parameter is just a regular unidimensional discrimination index. 
+An alternative option is to fit a constrained version of the compensatory model. This model allows the user to restrict items in the model space to only load on one of the model axes. This results in an orthogonal model which can be useful for studying the items under the assumption that the dimensions are uncorrelated. In this context *orthogonal* refers to the geographical interpretation of the graphical output in which all three latent dimensions are perpendicular in the model space. Note that the discrimination parameter is reported as an $DISC$ index since it is no longer is maximized within the latent environment. Instead, the parameter is just a regular unidimensional discrimination index. The orthogonal is mainly for studying person location in a two or three dimensional space in which the axes function as Cartesian coordinate system. It can be compared to a unidimensional Wright map extend to two or three dimensions. When using the orthogonal it is expected that the item discrimination parameters will be reduced and consequently also the difficulty parameters further extended along the latent continuum. The fit of the model can be investigated in a confirmatory MIRT model with orthogonal axes and no cross loadings. If the latent dimensions are correlated, as often is the case in empirical data, it is expected that model fit for the confirmatory model with independent axes will be reduced compared to a correlated factors model. 
 
 To tell `D3mirt` to use the orthogonal model, create a nested list of items specifying which items load to which the three dimensions. In the example below, items 1 to 10 will be constrained to the $x$-axis, items 15 to 19 to the $y$-axis, and items 11 to 14 to the $z$-axis.
 
@@ -277,7 +277,7 @@ summary(mod2)
 
 As can be seen, all items only load on one of the three dimensions, all direction cosines are, therefore, 1 or 0, and the spherical coordinates are either $0^{\circ}$ or $90^{\circ}$. Note that converting to spherical coordinates in the case the item is oriented strictly along the $y$-axis implies dividing with $\cos (0)$ in the $\arctan$ function. Because this operation is undefined, it is reported as `NaN` in the output above.
 
-To fit a two-dimensional DMIRT model (not shown here), use two nested item lists. 
+To fit a two-dimensional orthogonal model (not shown here), use two nested item lists. 
 ```{r, eval = FALSE}
 # misfitting item W7Q16 removed in data set y
 mod2 <- D2mirt(y, modid = list(c(1:14),
@@ -342,7 +342,7 @@ For instance, this type of construct can contribute to the analysis by showing h
 
 # 3. Plotting
 
-The example below will only illustrate three-dimensional plotting since the example data is three dimensional. However, the general principles rae the same for pltting in two-dimensions. The only exception is the confidence interval which uses an standard deviation to add width to the elliptic disc in the two-dimensional plot. This is only for presentation purposes and holds no statistical meaning. 
+The example below will only illustrate three-dimensional plotting since the example data is three dimensional. However, the general principles rae the same for pltting in two-dimensions. The only exception is the confidence region which uses an standard deviation to add width to the elliptic disc in the two-dimensional plot. This is only for presentation purposes and holds no statistical meaning. 
 
 ## 3.1 The `plot()` Function
 
@@ -350,7 +350,7 @@ The `plot()` method for class `D3mirt` objects is built on functions from the `r
 
 When plotting the `D3mirt` model with `plot()`, it is possible to visually observe statistical violations in the graphical output returned. For instance, shorter vector arrows indicate weaker discrimination and, therefore, also higher amounts of model violations. As another example, if an item struggles or even fails to describe any of the latent variables in the model, it can often lead to an extreme stretch of the $MDIFF$ range. This is comparable to trace lines turning horizontal in a unidimensional item response theory model. Some examples of model violations and within-dimensionality will be given in the illustration below.
 
-Graphing in default mode by calling `plot()` will return an RGL device that will appear in the console as a three-dimensional interactive object that can be rotated manually by the user. In this illustration, however, all RGL devices are plotted as inline interactive objects with the help of R markdown. Note that it is possible to plot the RGL device in an external window by setting `console = FALSE`. 
+Graphing in default mode by calling `plot()` will return an RGL device that will appear in the viewer pane as a three-dimensional interactive object that can be rotated manually by the user. In this illustration, however, all RGL devices are plotted as inline interactive objects with the help of R markdown. Note that it is possible to plot the RGL device in an external window by setting `console = FALSE`. 
 
 ```{r, eval = FALSE}
 # Plot RGL device
@@ -562,9 +562,9 @@ An example of how the output can be described is as follows.
 
 > As can be seen, Figure 12 indicates an age effect in which older individuals have higher levels of Conformity. Rotating the model to the left also shows that older individuals may have slightly higher levels of Fairness, even if the effect is less clear. There does not seem to be any difference in Compassion, however. To sum up, we can say, therefore, that the analysis indicates a possibility that older individuals may have a moral profile consisting of high Conformity and possibly also high Fairness.
 
-### 3.2.3 Plotting Confidence Intervals
+### 3.2.3 Plotting Confidence Regions
 
-It is also possible to plot a confidence interval in the shape of an ellipse surrounding the spheres. The younger individuals ($\leq30$) are selected and plotted with a $95\%$ *CI* In the example below.
+It is also possible to plot a confidence region in the shape of an ellipsoid surrounding the spheres. Note that this reflects the dispersion of the estimated scores rather than a standard-error-based confidence region for the mean or individual estimates. The younger individuals ($\leq30$) are selected and plotted with a $95\%$ *CR* In the example below.
 
 ```{r}
 # Column bind trait scores with the age variable W3Xage
@@ -578,17 +578,17 @@ z1 <- subset(z, z[, 4] <= 30)
 colvec <- c(rep("red", 14))
 ```
 
-To plot the *CI*, the `ci` argument is set to `TRUE`. The color of the spheres was also changed from the default `grey80` to `orange` in the example below. Note that the *CI* limit can be adjusted with the `ci.level` argument.
+To plot the *CR*, the `cr` argument is set to `TRUE`. The color of the spheres was also changed from the default `grey80` to `orange` in the example below. Note that the *CR* limit can be adjusted with the `cr.level` argument.
 
 ```{r, eval = FALSE}
 # Call plot() with profile data on age with item vector arrows hidden
 # Graphical output can be seen in Figure 13
 plot(mod3, hide = TRUE, profiles = z1, levels = z1[, 4], sphere.col = colvec, 
      x.lab = "Compassion", y.lab="Conformity", z.lab="Fairness", 
-     ci = TRUE, ci.level = 0.95, ellipse.col = "orange")
+     cr = TRUE, cr.level = 0.95, ellipse.col = "orange")
 ```
 
-![Model 3 rotated $15^{\circ}$ showing respondents 30 years or younger surrounded by a $95\, %$ CI.](./images/ci1.png){width=100%}
+![Model 3 rotated $15^{\circ}$ showing respondents 30 years or younger surrounded by a $95\, %$ percent CR.](./images/ci1.png){width=100%}
 
 An example of how the output can be described is as follows.
 
@@ -596,7 +596,7 @@ An example of how the output can be described is as follows.
 
 # 4. Information
 
-Information in IRT tells the quality of the test and item. In brief, higher amounts of information imply that the test or item is efficient in separating respondents on the latent trait. The information function displays item information, estimated in the `D3mirt()` and `D2mirt()` functions, respectively. Based on these estimates, confidence intervals are calculated, and basic descriptive statistics are presented.
+Information in IRT tells the quality of the test and item. In brief, higher amounts of information imply that the test or item is efficient in separating respondents on the latent trait. The information function displays item information, estimated in the `D3mirt()` and `D2mirt()` functions, respectively. Based on these estimates, basic descriptive statistics and standard errors are presented along side information scores.
 
 Information is defined as 
 
@@ -604,36 +604,31 @@ $$I_i(\theta) := P_i(\theta) Q_i(\theta)a_i^2,$$
 
 and taking measurement direction into account gives
 
-$$I_i(\theta, \omega) := P_i(\theta) Q_i(\theta) \bigg( \sum^n a_i \cos \omega \bigg)^2.$$
+$$I_i(\theta, \omega) := P_i(\theta) Q_i(\theta) \bigg( \sum_{k=1}^{n} a_{ik} \cos \omega_k \bigg)^2.$$
 
 Taking the inverse gives the standard error, defined as 
 
-$$SE(\hat{a}_i) := \frac{1}{\sqrt{I(\hat{a}_i)}},$$
+$$SE_i(\theta) := \frac{1}{\sqrt{I_i(\theta)}}$$
 
-for discrimination estimator $\hat{a}_i$. The confidence intervals for the MDISC and DDISC parameters are calculated as 
-
-$$CI = \hat{a}_i \pm z \times SE(\hat{a}_i),$$
-
-for critical value $z$. The critical value is indicated by the user using a percentage for the relevant confidence interval, e.g., 95 % CI (default `ci = 0.95`), and the critical value is calculated as approximately 1.96 if using two decimal places in the information function. Note that the number of decimals in the output can be controlled using the `digits` argument (the default is set to four digits).
+Note that the number of decimals in the output can be controlled using the `digits` argument (the default is set to four digits).
 
 ```{r}
-# 95 % CI is default
+# 4 decimal places is desfault
 information(mod3)
 ```
 
 The output in this example provides the same model information as the summary and print methods for the S3 objects (`D3mirt` or `D2mirt`). This is followed by descriptives of the MDISC, including the total sum of information and the mean, standard deviation, and median of the same. Next, the mean, standard deviation, and median of the standard errors are reported. If constructs were included, as in the example above, in the model specification, DDISC descriptives are reported for each construct vector, following the same patterns as for MDISC.  
 
-It is, however, important to note that MDISC estimates represent the maximum discrimination of an item at its optimal angle in the multidimensional space. The MDISC parameters are, therefore, dependent on measurement direction and consequently not comparable unless the items are oriented identically. Summarizing MDISC parameters can, therefore, result in misleading interpretations if assumed to represent a sum of unidimensional information. In contrast, DDISC parameters are projected onto a specific, fixed construct vector and are constrained to a single shared orientation. They can, therefore, can be compared and aggregated under the assumption of unidimensionality.
-Note that the standard error calculation is capped to avoid extreme-value problems (see the manual for more information and options).
+It is, however, important to note that MDISC estimates represent the maximum discrimination of an item at its optimal angle in the multidimensional space. The MDISC parameters are, therefore, dependent on measurement direction and consequently not comparable unless the items are oriented identically. Summarizing MDISC parameters can, therefore, result in misleading interpretations if assumed to represent a sum of unidirectional information. In contrast, DDISC parameters are projected onto a specific, fixed construct vector and are constrained to a single shared orientation. They can, therefore, can be compared and aggregated. Note that the standard error calculation is capped to avoid extreme-value problems (see the manual for more information and options).
 
-After the descriptives section, MDISC parameters per item are presented alongside item information, standard error, and confidence intervals calculated conditioned on the critical value set by the user. Because constructs were used in the model estimation, the same information is reported per item for each construct. The output provides useful information for comparing optimized parameters and their measurement characteristics (based on the MDISC) vs. the directional parameters (based on the DDISC). Foremost, the DDISC parameters show that the items' unidimensional capacity in the latent space is always lower than that of the DMIRT parameters, which relax the assumption of a single measurement continuum.
+After the descriptives section, MDISC parameters per item are presented alongside item information and standard error. Because constructs were used in the model estimation, the same information is reported per item for each construct. The output provides useful information for comparing optimized parameters and their measurement characteristics (based on the MDISC) vs. the directional parameters (based on the DDISC). Foremost, the DDISC parameters show that the items' unidirectional measurement capacity in the latent space is always lower than that of the DMIRT parameters, which relax the assumption of a single measurement continuum.
 
 # 5. Exporting The RGL Device
 
-Below are some options for exporting the RGL device. In addition, it is also possible to export graphical devices in R Markdown documents with `rgl::hook_webgl()` together with graphical options for knitr, as was done when creating this vignette. When exporting images, it is good to use the `view` argument when calling `plot()` to adjust the angle of the device captured in the image file. In the function calls below, the angle of the device is set to $45^{\circ}$ rotation in the plane, $20^{\circ}$ tilt away from the $y$-axis, and a zoom factor of $0.6$ (the default is `c(15, 20, 0.6)`).
+As default, `plot()` prints the RGL object to the viewer pane from which the scene can be saved as an image file using the built in export option in RStudio. Below are some options for exporting the RGL device. When exporting images, it is good to use the `view` argument when calling `plot()` to adjust the angle of the device captured in the image file. In the function calls below, the angle of the device is set to $45^{\circ}$ rotation in the plane, $20^{\circ}$ tilt away from the $y$-axis, and a zoom factor of $0.6$ (the default is `c(15, 20, 0.6)`).
 
 ```{r, eval = FALSE}
-# Export an open RGL device to the console that can be saved as an html or image file
+# Export an open RGL device to the viewer pane that can be saved as an html or image file
 plot(mod3, constructs = TRUE, view = c(45, 20, 0.6)))
 s <- rgl::scene3d()
 rgl::rglwidget(s, 
@@ -642,8 +637,9 @@ rgl::rglwidget(s,
 
 # Export a snap shoot of an open RGL device directly to file
 plot(mod3, constructs = TRUE, view = c(45, 20, 0.6))
-rgl::rgl.snapshot('RGLdevice.png', 
-                    fmt = 'png')
+rgl::snapshot3d('RGLdevice.png', 
+                    fmt = 'png',
+                    width = 1040, height = 1040)
 ```
 
 # 6. Getting Help, Troubleshooting, Feedback, and Questions

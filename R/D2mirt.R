@@ -80,7 +80,7 @@ D2mirt <- function(x, modid = NULL, model = NULL, con.items = NULL, con.pol = NU
   if (!(itemtype == "graded" || itemtype == "2PL")) stop("The item model must be GRM or 2PL")
   if (!is.null(con.items) && !is.null(con.pol)) stop("Use either items or polar coordinates for constructs, not both")
   if (isS4(x)){
-    trait <- mirt::fscores(x, method = method.fscores, full.scores = TRUE, full.scores.SE = FALSE, QMC = TRUE)
+    trait <- mirt::fscores(x, method = method.fscores, full.scores = TRUE, full.scores.SE = FALSE, QMC = QMC)
     k <- x@Data$K[1]-1
     x <- data.frame(mirt::coef(x, simplify=TRUE)$"items"[,1:(2+k)])
     x <- as.matrix(x)
@@ -316,10 +316,10 @@ D2mirt <- function(x, modid = NULL, model = NULL, con.items = NULL, con.pol = NU
     D2mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = pol, c.dir.cos = ncos , c.pol = cpol, ddisc = ddisc,
                    dir.vec = dir.vec, scal.vec = scal.vec, con.pol = con.pol,  c.vec = con, ddinfo = ddinfo, ddinfose = ddinfose, fscores = trait)
   } else if (!is.null(trait)) {
-    D2mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = pol, diff = diff,
+    D2mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = pol,
                    dir.vec = dir.vec, scal.vec = scal.vec, fscores = trait)
   } else {
-    D2mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = pol, diff = diff,
+    D2mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = pol,
                    dir.vec = dir.vec, scal.vec = scal.vec)
   }
   class(D2mirt) <- "D2mirt"

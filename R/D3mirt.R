@@ -34,7 +34,9 @@
 #' However, it is advisable to use the dedicated function [D3mirt::modid] included in the package for this purpose (for more on model identification see function documentation for [D3mirt::modid]).
 #' In contrast, the optional orthogonal model constrains the items to be strictly parallel with the axes (see example section below).
 #' Consequently, this option allows the user to investigate the model under the assumption that the items are strictly unidimensional and orthogonally oriented in the latent space.
-#' In this context "orthogonal" refers to the perpendicular orientation of the item vectors the model specification creates.
+#' In this context "orthogonal" refers to the constructing a perpendicular orientation of the item vectors the model specification creates.
+#' The orthogonal model is mainly a tool for studying person location in two (`D2mirt`) or three (`D3mirt`) dimensional space in which the axes creates a Cartesian coordinate system.
+#' The fit of the model can be investigated in a confirmatory MIRT model with orthogonal axes and no cross loadings.
 #' Note that using the optional model will result in reporting unidimensional discrimination parameters (DISC) and the shift in item orientation will affect respondent locations in the latent space.
 #' It is also possible to specify a unique model with the help of the `model` argument in the function call to `D3mirt` if written in mirt (Chalmers, 2012) syntax (for an example, see the appendix in the package vignette).
 #'
@@ -120,7 +122,7 @@ D3mirt <- function(x, modid = NULL, model = NULL, con.items = NULL, con.sphe = N
   if (!(itemtype == "graded" || itemtype == "2PL")) stop("The item model must be GRM or 2PL")
   if (!is.null(con.items) && !is.null(con.sphe)) stop("Use either items or spherical coordinates for constructs, not both")
   if (isS4(x)){
-    trait <- mirt::fscores(x, method = method.fscores, full.scores = TRUE, full.scores.SE = FALSE, QMC = TRUE)
+    trait <- mirt::fscores(x, method = method.fscores, full.scores = TRUE, full.scores.SE = FALSE, QMC = QMC)
     k <- x@Data$K[1]-1
     x <- data.frame(mirt::coef(x, simplify=TRUE)$"items"[,1:(3+k)])
     x <- as.matrix(x)
@@ -170,7 +172,7 @@ D3mirt <- function(x, modid = NULL, model = NULL, con.items = NULL, con.sphe = N
       mod <- append(mod, t)
       model <- paste(mod, sep="",collapse="")
     }
-    if (is.null(model)) stop("The model must be identified, use model identification items or constrain all items to parallell with the axes")
+    if (is.null(model)) stop("The model must be identified, use model identification items or constrain all items to be parallell with the axes")
     if (length(unique(x[, 1])) > 2 && itemtype == "2PL") stop("Use the GRM as item model if the items have more than two response options")
     if (length(unique(x[, 1])) == 2 && itemtype == "graded") warning("Use the 2PL as item model if the items have two response options")
     x <- mirt::mirt(x, model = model, itemtype = itemtype, SE = FALSE, method = method.mirt, ...)
@@ -268,7 +270,7 @@ D3mirt <- function(x, modid = NULL, model = NULL, con.items = NULL, con.sphe = N
     ddinfose <- 1/sqrt(ddinfocap)
   }
   if (!is.null(con.sphe)){
-    if(!is.list(con.sphe)) stop("The speherical coordinates for constructs must be of type list")
+    if(!is.list(con.sphe)) stop("The spehrical coordinates for constructs must be of type list")
     con <- NULL
     csph <- NULL
     ncos <- NULL
@@ -374,10 +376,10 @@ D3mirt <- function(x, modid = NULL, model = NULL, con.items = NULL, con.sphe = N
     D3mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = sph, c.dir.cos = ncos, c.spherical = csph, ddisc = ddisc,
                    dir.vec = dir.vec, scal.vec = scal.vec, con.sphe = con.sphe,  c.vec = con,  ddinfo = ddinfo, ddinfose = ddinfose, fscores = trait)
   } else if (!is.null(trait)) {
-    D3mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = sph, diff = diff,
+    D3mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles = sph,
                    dir.vec = dir.vec, scal.vec = scal.vec, fscores = trait)
   } else {
-    D3mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles= sph, diff = diff,
+    D3mirt <- list(loadings = a, modid = modid, diff = diff, disc = disc, info = info, infose = infose, mdiff = mdiff, dir.cos = dcos, angles= sph,
                    dir.vec = dir.vec, scal.vec = scal.vec)
   }
   class(D3mirt) <- "D3mirt"

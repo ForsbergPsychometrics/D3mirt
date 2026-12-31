@@ -1,4 +1,7 @@
-# D3mirt (development version)
+# # D3mirt 2.1.1
+- Changed argument ci and ci.level to cr and cr.level in D2mirt and D3mirt functions, respectively, for consistency. The plotted object is better described as a simple confidence region (CR) and not a confidence interval (CI).
+- Removed confidence interval calculation and output from the information function.
+- Correction of minor errors and added clarifications in package documentation. 
 
 # D3mirt 2.1.0
 - D2mirt function and plot method implented for 2D modeling
